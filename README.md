@@ -25,12 +25,15 @@ This will:
 - clone the repo as a bare repo into `.bare`
 - fetch all branches
 - add a worktree for the default branch
+- initialize and update submodules recursively in that initial worktree
 
 `git wtadd <worktree-name> [-b branch]`
 
 Create a git worktree named `worktree-name` based on `branch`. If no branch is provided, it defaults to the current branch.
 
 Also copies over untracked convenience files to the new worktree: `.env`, `.envrc`, `.tool-versions`, `mise.toml`, and the root `node_modules` directory. On macOS or *BSD, Copy-on-Write is used when available to save space.
+
+After creating the worktree, submodules are initialized and updated recursively.
 
 `git wtremove <worktree-name>`
 

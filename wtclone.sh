@@ -79,5 +79,11 @@ git fetch origin
 main_branch=$(git branch --show-current)
 git worktree add "$main_branch"
 
+# Initialize submodules in the initial worktree (including nested submodules).
+# Use a clean git env in case caller has bare-repo vars set.
+if ! env -u GIT_DIR -u GIT_WORK_TREE git -C "$main_branch" submodule update --init --recursive; then
+    printf "%bWarning: unable to initialize submodules in %s%b\n" "$YELLOW" "$main_branch" "$CLEAR"
+fi
+
 printf "%bCloned repo to %s%b\n" "$GREEN" "$name" "$CLEAR"
 

@@ -62,7 +62,7 @@ function warn {
 # I tried to figure out how to actually determine the filesystem support for
 # copy-on-write, but did not find any good references, so I'm falling back on
 # "try and see if it fails"
-function cp_cow {    
+function cp_cow {
     if ! /bin/cp -Rc "$1" "$2" 2>/dev/null; then
         if ! /bin/cp -R --reflink "$1" "$2" 2>/dev/null; then
             if ! /bin/cp -R "$1" "$2" 2>/dev/null; then
@@ -110,7 +110,7 @@ function _worktree {
     # "quick-fix" stays unchanged
     # https://www.tldp.org/LDP/abs/html/parameter-substitution.html
     dirname=${worktree_name//\//_}
-    
+
     is_worktree=$(git rev-parse --is-inside-work-tree)
     if $is_worktree; then
         parent_dir=".."
@@ -183,7 +183,7 @@ function _worktree {
     else
         copy_source=./$(git rev-parse --abbrev-ref HEAD)
     fi
-    
+
     case "$find_variant" in
         "bsd")
             files_to_copy=( $(find -E "$copy_source" -not -path '*node_modules*' -and \
@@ -215,12 +215,17 @@ function _worktree {
         warn "Unable to run git pull, there may not be an upstream"
     fi
 
+    # initialize and update all submodules recursively (including nested submodules)
+    if ! env -u GIT_DIR -u GIT_WORK_TREE git -C "$parent_dir/$dirname" submodule update --init --recursive; then
+        warn "Unable to initialize submodules"
+    fi
+
     # if there was an envrc file, tell direnv -- if it's installed -- that it's ok to run it
     if [ type -t direnv 2>/dev/null && -f "$parent_dir/$dirname/.envrc" ]; then
         direnv allow "$parent_dir/$dirname"
     fi
-        
-    printf "%bcreated worktree %s%b\n" "$GREEN" "$parent_dir/$dirname" "$CLEAR"   
+
+    printf "%bcreated worktree %s%b\n" "$GREEN" "$parent_dir/$dirname" "$CLEAR"
 }
 
 while true; do
